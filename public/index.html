@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1719"><meta name="robots" content="noindex"><title>수어지교 대물팀 · 조행기</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script><script defer src="/upload.js"></script></head>
+<body>
+<header><a href="/" class="logo"><svg width="53" height="38" viewBox="0 0 66 42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10Q31 40 61 15Q43 -6 3 29l6-10Z M27 12Q35 2 46 4l-2 3M33 25l4 5 7-6M14 35q9-4 17 0t17 0 13-1M46 10q-6 6 1 13"/><circle cx="52" cy="14" r="1.6" fill="currentColor"/></svg>수어지교 대물팀</a><nav id="nav"></nav></header>
+<main>
+<section id="login" hidden>
+<div class="scene"><small>FRESHWATER　 /　 FISHING JOURNAL</small><h1>수어지교<br>대물팀<span>魚水之交</span></h1><div class="ruler"></div></div>
+<form id="enter">
+<small>MEMBER ACCESS</small><h2>조행기 입장</h2>
+<label>모임 초대 코드<input id="code" required type="password" autocomplete="off" placeholder="모임장이 보낸 코드"></label>
+<label>이름 또는 별명<input id="nick" required maxlength="20" autocomplete="username" placeholder="조행기에 표시할 이름"></label>
+<label>개인 PIN<input id="pin" required type="password" pattern="[0-9]{6}" maxlength="6" inputmode="numeric" placeholder="숫자 6자리" autocomplete="current-password"></label>
+<p>처음이라면 사용할 이름과 PIN을 정해 주세요.<br>다음에도 같은 정보로 입장할 수 있어요.</p>
+<button>입장하기　→</button><p id="msg" role="alert"></p></form></section>
+<section id="home" hidden>
+<div class="hero"><small>魚 水 之 交　 /　 FIELD JOURNAL</small><h1>우리들의 조행기</h1><p>사진을 고르면 AI가 표지와 조행기를 완성합니다.</p>
+<button id="add">＋　사진으로 조행기 만들기</button><input hidden type="file" multiple accept="image/*" id="files"></div>
+<div id="stats"></div><div class="bar"><h2>출조 기록 <i id="total"></i></h2><select aria-label="작성자 필터" id="filter"></select></div><div id="grid"></div>
+</section>
+<section id="read" hidden></section>
+</main>
+<dialog id="wait"><div class="spin"></div><h3 id="step"></h3><progress id="progress" max="100"></progress><p>완성될 때까지 화면을 열어 두세요.</p></dialog>
+<dialog id="edit"><form id="editor"><h2>조행기 다듬기</h2><label>날짜<input id="date" type="date" required></label><label>제목<input id="title" required maxlength="120"></label><label>본문<textarea rows="8" id="body" maxlength="12000"></textarea></label>표지 사진<div id="strip"></div><button type="button" class="soft" id="cancel">취소</button> <button>저장</button></form></dialog>
+<dialog id="invite"><h2>친구 초대하기</h2><p>이 링크로 입장하면 모임의 모든 글과 사진을 볼 수 있어요. 친구에게만 보내 주세요.</p><input id="link" readonly><button id="copy">초대 링크 복사</button> <button class="soft" id="close">닫기</button></dialog>
+<footer>수어지교 대물팀　 ·　 회원 전용 조행기</footer></body></html>
+
+

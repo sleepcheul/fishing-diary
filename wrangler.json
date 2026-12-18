@@ -1,0 +1,19 @@
+{
+  "name": "fishing-diary",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public"
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fishing-diary",
+      "database_id": "e135e3e9-fdf1-47e4-9970-32b609e18fd4"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+*{box-sizing:border-box}body{margin:0;background:#f7f7f1;color:#133c3d;font:16px/1.65 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.035em}header,main{width:min(1100px,92%);margin:auto}header,.bar,.logo,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:88px}.logo{font-size:24px;letter-spacing:-1.8px;font-weight:900;color:inherit;text-decoration:none;gap:8px}nav{font-size:14px}button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit;border:1px solid #d6ded8;border-radius:12px;background:white;padding:12px 15px;max-width:100%}input,textarea{width:100%;display:block;margin:6px 0 16px}button,select{cursor:pointer}button{border:none;background:#075956;color:white;font-weight:700;padding:14px 24px}button:hover{filter:brightness(.93)}button:disabled{opacity:.6}nav button,.soft,select{background:#e7ede6;color:#154846;padding:9px 13px;font-size:14px}select{background:white}h1,h2,h3,p{margin:0 0 16px}h1{font-size:clamp(34px,5vw,62px);line-height:1.23;letter-spacing:-.065em}h2{font-size:26px}small{display:block;font:bold 12px/2 Arial;letter-spacing:.2em;margin-bottom:16px;color:#b45d34}#login:not([hidden]){display:grid;grid-template-columns:1.25fr 1fr;border-radius:28px;overflow:hidden;background:white;box-shadow:0 18px 60px #1634310c}.scene,.hero{background:linear-gradient(90deg,#082f3ccc,transparent 80%),url(dawn.webp) center 56%/cover;color:white;padding:clamp(28px,5vw,62px)}.scene{background:linear-gradient(#06374188,transparent 63%),url(dawn.webp) 60% center/cover}.scene small,.hero small{color:#ffe1b4}#enter{padding:clamp(28px,5vw,62px)}#enter button{width:100%}form,.meta,dialog p,footer{font-size:14px}form p,footer,.meta,dialog p{color:#617470}#msg{color:#b74729;margin:8px 0 0}.hero{border-radius:24px}.hero button{background:#ffb479;color:#302a21;margin-top:16px}.bar{margin:38px 0 20px}.bar h2{margin:0}i{font-style:normal;color:#c76232}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px}.card{color:inherit;background:white;border-radius:18px;overflow:hidden;padding:0;text-align:left;box-shadow:0 6px 20px #11343408}.card img{width:100%;height:clamp(230px,22vw,320px);object-fit:cover}.card div{padding:14px 22px 22px}.card h3{margin:4px 0}.empty{padding:42px 16px;border:1px dashed #a8bfb5;border-radius:20px;text-align:center;color:#53706a}footer{text-align:center;margin:56px 0}dialog{width:min(490px,94%);color:inherit;border:0;border-radius:22px;padding:28px}dialog::backdrop{background:#041e28aa}#wait{text-align:center}progress{width:90%;accent-color:#086358}.spin{margin:10px auto 22px;width:44px;height:44px;border:4px solid #dbe7e3;border-top-color:#ff9554;border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}#strip{display:flex;overflow:auto;gap:8px;margin:8px 0 22px}#strip img{width:78px;height:78px;object-fit:cover;border-radius:10px;cursor:pointer}#strip .selected{border:4px solid coral}#read{max-width:850px;margin:auto}#read h1{font-size:clamp(32px,5vw,50px);margin:32px 0 12px}#read p{font:19px/2 "Batang",serif;white-space:pre-line;margin:32px auto;max-width:660px}#read img{width:100%;border-radius:14px;display:block;cursor:zoom-in}.album{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px auto}.album img{object-fit:cover;height:100%;max-height:450px}.album a:only-child,.album a:last-child:nth-child(odd){grid-column:span 2}.meta{margin-bottom:18px}#read button{margin:4px}
+@media(max-width:700px){header{height:70px}.logo{font-size:19px;flex-shrink:0}.logo svg{width:27px}nav{gap:5px}nav button{padding:8px;font-size:12px}nav span{max-width:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#login:not([hidden]){display:block}.scene{height:218px;background-position:50% 57%;padding:24px}.scene h1{font-size:29px}.scene small{margin-bottom:6px}#enter{padding:24px}h2{font-size:21px}.hero{padding:28px 22px;background:linear-gradient(100deg,#062b3acc,transparent),url(dawn.webp) 60% center/cover}.hero p{font-size:14px;max-width:175px}.hero button{width:100%;margin-top:52px}.bar{margin-top:26px}#read p{font-size:17px}input,textarea{font-size:16px}.album img{max-height:280px}}
+/* 수어지교 대물팀 */
+:root{color-scheme:dark;--gold:#f4c580;--ink:#0b1416;--muted:#a4b0ae}
+body{background:radial-gradient(ellipse at 25% 10%,#1c302e,transparent 62%),var(--ink);min-height:100vh;color:#f7f3e9}
+header,main{width:min(1220px,92%)}
+.logo{font-weight:800;letter-spacing:-.07em;font-size:23px}
+.logo svg,small,.hero small,.scene small,i{color:var(--gold)}
+#login:not([hidden]){background:#122023;border:1px solid #35413f;border-radius:16px;grid-template-columns:1.55fr 1fr;box-shadow:0 24px 72px #0004}
+.scene,.hero{position:relative;isolation:isolate;background:linear-gradient(0deg,#060f14d9,transparent 54%),linear-gradient(90deg,#05121366,transparent 76%),url(dawn.webp) 73% center/cover;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:clamp(32px,4vw,56px)}
+.scene small,.hero small{font:600 11px/1.5 Arial;letter-spacing:.21em;text-shadow:0 1px 6px #000}
+.scene h1,.hero h1,#read h1{font-family:"Batang","Nanum Myeongjo","Songti SC",serif;font-weight:700;letter-spacing:-.06em}
+.scene h1{line-height:1.12;font-size:clamp(52px,5.7vw,82px);margin:0 0 22px;text-shadow:0 3px 24px #0008}
+.scene span{font-size:15px;font-weight:400;letter-spacing:.22em;color:#ffdaa3;margin-left:20px;vertical-align:middle}
+.ruler{width:100%;height:13px;background:repeating-linear-gradient(90deg,#f4d699ab 0 1px,transparent 1px 8px) bottom left/100% 5px no-repeat,repeating-linear-gradient(90deg,#f4d699ab 0 1px,transparent 1px 40px);border-bottom:1px solid #eac28670}
+#enter{padding:clamp(32px,4vw,56px)}
+#enter small{margin-bottom:2px;font-size:11px}
+#enter h2{font-size:30px;margin-bottom:24px}
+label{font-weight:600;color:#dedfd7}
+input,textarea,select{background:#0b1719;border-color:#354646;color:white;border-radius:7px;font-weight:400}
+input::placeholder{color:#81908f}
+input:focus,textarea:focus{outline:1px solid var(--gold)}
+button,.hero button{border-radius:8px;background:var(--gold);color:#1c211d}
+nav button,.soft{background:#233437;color:#ecdfc8}
+form p,footer,.meta,dialog p,.empty{color:var(--muted)}
+dialog,.card{background:#152426;color:#faf5eb}
+#msg{color:#ff9e76}
+.hero{border-radius:14px;min-height:440px;background-position:68% 30%;background-image:linear-gradient(90deg,#021013cc,transparent 75%),linear-gradient(0deg,#0a171988,transparent 60%),url(dawn.webp)}
+.hero p{color:#f1ecdf}
+#stats{display:flex;background:#122023;border:1px solid #2c3d3c;border-radius:12px;margin-top:14px;padding:22px 0}
+#stats div{display:flex;flex:1;align-items:center;justify-content:center;gap:14px;color:#c1cac7;font-size:14px}
+#stats div+div{border-left:1px solid #374444}
+#stats svg{stroke:var(--gold);fill:none;stroke-width:1.4;stroke-linejoin:round}
+#stats b{font:500 30px Georgia;color:white;font-variant-numeric:tabular-nums}
+#grid.featured{grid-template-columns:repeat(3,1fr)}
+.featured .card:first-child{grid-column:span 2}
+.card img{height:290px}
+.card{border-radius:12px}
+.empty{border-color:#41514e}
+#read p{color:#ebe7de}
+progress{accent-color:var(--gold)}
+@media(max-width:850px){
+#login:not([hidden]){display:block}
+.scene{height:clamp(245px,61vw,400px);padding:22px 24px;background-position:67% 31%}
+.scene h1{font-size:clamp(38px,8.8vw,54px);margin-bottom:14px}
+.scene span{display:none}
+.scene small,.hero small{font-size:9px;margin-bottom:10px}
+#enter{padding:24px}
+#enter h2{font-size:22px;margin:0 0 14px}
+#enter small{display:none}
+input{margin:4px 0 12px;padding:10px 12px}
+form p{font-size:13px}
+header{height:68px}
+.logo{font-size:18px;gap:6px}
+.logo svg{width:35px}
+nav span{display:none}
+.hero{min-height:334px;padding:24px 18px;background-position:69% center}
+.hero h1{font-size:32px}
+.hero p{max-width:185px}
+.hero button{margin-top:16px;font-size:15px}
+#stats div{flex-direction:column;gap:4px;font-size:12px}
+#stats{padding:16px 0}
+#stats svg{width:21px;height:21px}
+#stats b{font-size:24px}
+#grid.featured{grid-template-columns:1fr}
+.featured .card:first-child{grid-column:auto}
+.card img{height:235px}
+footer{margin:28px 0}
+}
