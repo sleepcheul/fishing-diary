@@ -1,17 +1,21 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1719"><meta name="robots" content="noindex"><title>수어지교 대물팀 · 조행기</title><link rel="stylesheet" href="/style.css?v=4"><script defer src="/records.js?v=4"></script><script defer src="/app.js?v=4"></script><script defer src="/upload.js?v=3"></script><link rel="stylesheet" href="/records.css?v=4"></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1719"><meta name="robots" content="noindex"><title>수어지교 대물팀 · 조행기</title><meta name="description" content="수어지교 대물팀 회원 전용 조행기입니다. 링크를 누르고 이름과 PIN 6자리를 정해 입장해 주세요."><meta property="og:type" content="website"><meta property="og:site_name" content="수어지교 대물팀"><meta property="og:title" content="수어지교 대물팀 조행기 초대"><meta property="og:description" content="링크를 누르고 이름과 PIN 6자리를 정하면 모임 조행기에 입장할 수 있어요."><meta property="og:image" content="https://fishing-diary.sleepcheul-fishing.workers.dev/dawn.webp"><meta property="og:image:alt" content="새벽 물가 풍경"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/style.css?v=7"><script defer src="/records.js?v=7"></script><script defer src="/app.js?v=7"></script><script defer src="/upload.js?v=7"></script><link rel="stylesheet" href="/records.css?v=7"></head>
 <body>
-<header><a href="/" class="logo"><svg width="53" height="38" viewBox="0 0 66 42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10Q31 40 61 15Q43 -6 3 29l6-10Z M27 12Q35 2 46 4l-2 3M33 25l4 5 7-6M14 35q9-4 17 0t17 0 13-1M46 10q-6 6 1 13"/><circle cx="52" cy="14" r="1.6" fill="currentColor"/></svg>수어지교 대물팀</a><nav id="nav"></nav></header>
+<header><a href="/" class="logo"><svg width="53" height="38" viewBox="0 0 66 42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10Q31 40 61 15Q43 -6 3 29l6-10Z M27 12Q35 2 46 4l-2 3M33 25l4 5 7-6M14 35q9-4 17 0t17 0 13-1M46 10q-6 6 1 13"/><circle cx="52" cy="14" r="1.6" fill="currentColor"/></svg><span class="logoText">수어지교 대물팀</span></a><nav id="nav"></nav></header>
 <main>
 <section id="login">
 <div class="scene"><small>FRESHWATER　 /　 FISHING JOURNAL</small><h1>수어지교<br>대물팀<span>魚水之交</span></h1><div class="ruler"></div></div>
 <form id="enter">
 <small>MEMBER ACCESS</small><h2>조행기 입장</h2>
-<label>모임 초대 코드<input id="code" required type="password" autocomplete="off" placeholder="모임장이 보낸 코드"></label>
-<label>이름 또는 별명<input id="nick" required maxlength="20" autocomplete="username" placeholder="조행기에 표시할 이름"></label>
-<label>개인 PIN<input id="pin" required type="password" pattern="[0-9]{6}" maxlength="6" inputmode="numeric" placeholder="숫자 6자리" autocomplete="current-password"></label>
+<label for="code">모임 초대 코드</label>
+<div class="codeRow"><input id="code" name="code" required type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="초대 코드 또는 초대 링크" aria-describedby="codeHelp"><button type="button" class="soft" id="pasteCode">붙여넣기</button><button type="button" class="soft" id="toggleCode" aria-pressed="false" aria-controls="code">보기</button></div>
+<p id="joinNote" class="joinNote" role="status" hidden><span>초대 링크의 코드가 자동으로 입력되었어요.</span><button type="button" class="soft" id="changeCode">코드 변경</button></p>
+<p id="codeHelp" class="hint">초대 링크 전체를 붙여넣어도 코드만 자동으로 인식해요.</p>
+<p id="noInvite" class="hint" hidden>초대 링크가 없다면 모임장에게 단톡방 초대 링크를 보내 달라고 요청해 주세요.</p>
+<label for="nick">이름 또는 별명</label><input id="nick" required maxlength="20" autocomplete="username" placeholder="조행기에 표시할 이름">
+<label for="pin">개인 PIN</label><input id="pin" required type="password" pattern="[0-9]{6}" maxlength="6" inputmode="numeric" placeholder="숫자 6자리" autocomplete="current-password">
 <p>처음이라면 사용할 이름과 PIN을 정해 주세요.<br>다음에도 같은 정보로 입장할 수 있어요.</p>
-<button>입장하기　→</button><p id="msg" role="alert"></p></form></section>
+<button id="enterBtn">입장하기　→</button><p id="msg" role="alert"></p></form></section>
 <section id="home" hidden>
 <div class="shortcuts"><a href="#journal">출조 기록</a><a href="#hall">명예의 전당</a><a href="#contest">붕신대회</a></div>
 <div class="hero"><small>魚 水 之 交　 /　 FIELD JOURNAL</small><h1>우리들의 조행기</h1><p>사진을 최대 30장 고르면 AI가 조행기를 만들어 모임에 공유합니다.</p>
@@ -50,6 +54,7 @@
 <button type="button" id="eraseCatch">기록 삭제</button>
 </form></dialog>
 <dialog id="wait"><div class="spin"></div><h3 id="step"></h3><progress id="progress" max="100"></progress><p>완성될 때까지 화면을 열어 두세요.</p></dialog>
-<dialog id="edit"><form id="editor"><h2>조행기 다듬기</h2><label>날짜<input id="date" type="date" required></label><label>제목<input id="title" required maxlength="120"></label><label>본문<textarea rows="8" id="body" maxlength="12000"></textarea></label>표지 사진<div id="strip"></div><button type="button" class="soft" id="cancel">취소</button> <button>저장</button></form></dialog>
-<dialog id="invite"><h2>친구 초대하기</h2><p>이 링크로 입장하면 모임의 모든 글과 사진을 볼 수 있어요. 친구에게만 보내 주세요.</p><input id="link" readonly><button id="copy">초대 링크 복사</button> <button class="soft" id="close">닫기</button></dialog>
+<dialog id="edit"><form id="editor"><h2>조행기 다듬기</h2><label>날짜<input id="date" type="date" required></label><label>제목<input id="title" required maxlength="120"></label><label>본문<textarea rows="8" id="body" maxlength="12000"></textarea></label><div class="rewriteRow"><button type="button" class="soft" id="rewrite">AI로 다시 쓰기</button><button type="button" class="soft" id="undoRewrite" hidden>원래 글로 되돌리기</button></div><p id="rewriteMsg" class="hint" role="status" aria-live="polite">이 글의 사진을 다시 보고 제목과 본문 초안을 새로 써요. 저장을 눌러야 반영돼요.</p>표지 사진<div id="strip"></div><button type="button" class="soft" id="cancel">취소</button> <button id="saveEdit">저장</button></form></dialog>
+<dialog id="invite" aria-labelledby="inviteTitle"><h2 id="inviteTitle">친구 초대하기</h2><p>이 링크로 입장하면 모임의 모든 글과 사진을 볼 수 있어요. 친구에게만 보내 주세요.</p><label for="link" class="hint">초대 링크</label><input id="link" readonly><label for="inviteText" class="hint" id="inviteTextLabel" hidden>단톡방 초대 문구</label><textarea id="inviteText" readonly rows="3" hidden style="width:100%;max-width:100%;box-sizing:border-box;resize:none"></textarea><p id="copyMsg" class="hint" role="status"></p><div class="inviteActions" style="flex-wrap:wrap"><button type="button" id="copy">초대 링크 복사</button><button type="button" id="copyText">단톡방 초대 문구 복사</button><button type="button" id="shareLink" hidden>카카오톡 등으로 공유</button><button type="button" class="soft" id="close">닫기</button></div></dialog>
+<dialog id="viewer" aria-label="사진 크게 보기"><figure><img id="viewerImg" alt=""><figcaption id="viewerCount" aria-live="polite"></figcaption><p id="viewerMsg" role="alert" hidden></p></figure><button type="button" id="prevPic" aria-label="이전 사진">‹</button><button type="button" id="nextPic" aria-label="다음 사진">›</button><button type="button" id="closeViewer" aria-label="닫기">✕</button></dialog>
 <footer>수어지교 대물팀　 ·　 회원 전용 조행기</footer></body></html>

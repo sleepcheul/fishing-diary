@@ -3,9 +3,9 @@ function compose(day,count){
   const [year,m,d]=day.split('-').map(Number)
   const seed=[...day].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)
   const pick=(arr,k)=>arr[(seed+k*13)%arr.length]
-  const title=pick(['물가에서 보낸 하루','낚싯대를 챙겨 나선 날','다시 펼쳐 보는 물가의 시간'],1)
-  const start=pick(['낚시를 다녀왔다.','낚싯대를 챙겨 나섰다.','물가에서 시간을 보냈다.'],2)
-  return {title,body:year+'년 '+m+'월 '+d+'일, '+start+'\n\n사진 '+count+'장으로 그날을 남겼다.',cover:0}
+  const title=pick(['찌랑 눈싸움한 날','물가 출근 일지','붕어 동네 순찰기'],1)
+  const start=pick(['토종붕어 안부 물으러 물가에 다녀왔다.','찌 하나 세워 두고 한참을 마주 보고 앉아 있었다.','낚싯대 챙겨 들고 붕어 동네에 마실을 다녀왔다.'],2)
+  return {title,body:year+'년 '+m+'월 '+d+'일, '+start+'\n\n증거는 사진 '+count+'장. 나머지 이야기는 붕어만 안다.',cover:0}
 }
 async function timestamp(file){
   const bytes=await file.slice(0,131072).arrayBuffer()

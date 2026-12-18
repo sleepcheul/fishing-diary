@@ -61,4 +61,21 @@ const standings=vm.runInNewContext(file('public/records.js')+'\nstandings')
 const rows=[s,{...s,day:'2025-01-01',record:{mm:450}},{...s,author:'B',record:{mm:450}},{...s,author:'C',record:{mm:340}}]
 assert.deepEqual(Array.from(standings(rows),r=>r.rank),[1,1,3])
 assert.deepEqual(Array.from(standings(rows,'2026'),r=>r.s.record.mm),[450,415,340])
+const jpeg=Uint8Array.from([0xFF,0xD8,0xFF,0xE0,0,16,0x2C,0x31,0x00,0x7F,0x80,0xFF,0xD9])
+const pid=crypto.randomUUID()
+db.prepare('INSERT INTO photos(id,owner,jpeg) VALUES(?,?,?)').run(pid,'친구',jpeg)
+async function getPhoto(e){
+  const res=await worker.fetch(new Request(origin+'/api/photo/'+pid,{headers:{origin,cookie:token}}),e)
+  assert.equal(res.status,200)
+  assert.equal(res.headers.get('content-type'),'image/jpeg')
+  return new Uint8Array(await res.arrayBuffer())
+}
+assert.deepEqual(await getPhoto(env),jpeg)
+for(const wrap of [b=>Array.from(b),b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),b=>new DataView(b.buffer,b.byteOffset,b.byteLength)]){
+  const photoDB={...DB,prepare(sql){
+    const p=DB.prepare(sql)
+    return sql.startsWith('SELECT jpeg')?{...p,bind:(...a)=>({first:k=>wrap(p.bind(...a).first(k))})}:p
+  }}
+  assert.deepEqual(await getPhoto({...env,DB:photoDB}),jpeg)
+}
 console.log('Records, permissions, tournaments, ties and year filters passed')

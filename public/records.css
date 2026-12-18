@@ -27,6 +27,7 @@
 .rank,.size{color:#ffda96}
 .size{font:32px Georgia}
 .size em{font:15px Arial}
+.angler{min-width:0;overflow-wrap:anywhere}
 .angler time{display:block;font-size:13px;color:#c4cdc9;font-weight:400}
 .measure{position:absolute;bottom:0;height:3px;background:#ab955e}
 .champ{background:linear-gradient(120deg,#453924,#172221);border-color:#ad8954}
