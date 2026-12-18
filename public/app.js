@@ -10,11 +10,20 @@ function parseCode(value){
   if(!found)return text
   try{return decodeURIComponent(found[1]).trim()}catch{return found[1].trim()}
 }
-const key=parseCode(location.hash.includes('join=')?location.hash:'')||null
-if(key)history.replaceState(null,'','/')
+// 초대 링크(#join=코드)의 코드. 저장하지 않고 메모리에만 두며, #join은 로그인 성공(또는 이미 로그인 확인) 후에만 지운다
+function linkCode(){
+  const found=location.hash.match(/[#&]join=([^&#\s]+)/)
+  if(!found)return null
+  try{return decodeURIComponent(found[1]).trim()||null}catch{return found[1].trim()||null}
+}
+let key=linkCode()
+const clearJoin=()=>{if(location.hash.includes('join='))history.replaceState(null,'',location.pathname+location.search)}
+// 링크로 들어온 코드는 입력행을 접고 확인 표시 + 변경 버튼만 보여 준다
 function setCode(value,fromLink){
   $('code').value=parseCode(value)
-  $('joinNote').hidden=!fromLink||!$('code').value
+  const folded=!!fromLink&&!!$('code').value
+  $('joinNote').hidden=!folded
+  $('codeBox').hidden=folded
 }
 const normalizeCode=()=>{
   const v=$('code').value,parsed=parseCode(v)
@@ -42,27 +51,39 @@ $('pasteCode').onclick=async()=>{
   }
 }
 $('changeCode').onclick=()=>{
-  $('code').value='';$('joinNote').hidden=true
+  $('code').value='';$('joinNote').hidden=true;$('codeBox').hidden=false
   if($('code').type==='password')$('toggleCode').click()
   $('code').focus()
 }
 function view(name){
-  for(const id of ['login','home','read'])$(id).hidden=id!==name
+  for(const id of ['boot','login','home','read'])$(id).hidden=id!==name
   window.scrollTo(0,0)
 }
 async function api(path,data,signal){
   const r=await fetch('/api/'+path,data?{method:'POST',body:data instanceof Blob?data:JSON.stringify(data),signal}:{signal})
   if(!r.ok){
-    if(r.status===401){view('login');$('nav').replaceChildren()}
+    if(r.status===401&&path!=='login')showLogin()
     throw Error(r.status===401?'초대 코드와 PIN을 확인해 주세요. 이미 사용 중인 이름일 수도 있어요.':'요청에 실패했어요 ('+r.status+'). 다시 시도해 주세요.')
   }
   return r.json()
 }
-async function load(id){
-  const result=await api('list')
+// 나가기: 정상 로그아웃 후 첫 화면으로 (이미 만료된 세션이면 그대로 첫 화면)
+async function logout(){
+  $('out').disabled=true
+  try{
+    const r=await fetch('/api/logout',{method:'POST',body:'{}'})
+    if(!r.ok&&r.status!==401)throw Error(String(r.status))
+    location.replace('/')
+  }catch{
+    $('out').disabled=false
+    alert('나가기에 실패했어요. 연결을 확인한 뒤 다시 시도해 주세요.')
+  }
+}
+async function load(id,result){
+  result=result||await api('list')
   ;({me,stories,invite}=result)
   $('nav').innerHTML='<span title="'+escapeText(me.name)+'">'+escapeText(me.name)+'</span>'+(invite?'<button id="share">친구 초대</button>':'')+'<button id="out">나가기</button>'
-  $('out').onclick=async()=>{await api('logout',{});location.replace('/')}
+  $('out').onclick=logout
   if(invite)$('share').onclick=()=>{
     $('link').value=url+'#join='+encodeURIComponent(invite)
     $('copy').textContent='초대 링크 복사'
@@ -127,7 +148,8 @@ $('enter').onsubmit=async e=>{
   try{
     await api('login',{code,name:$('nick').value.trim(),pin:$('pin').value})
     $('enter').reset()
-    $('joinNote').hidden=true
+    key=null;setCode('',false)
+    clearJoin()
     $('msg').textContent=''
     await load()
   }catch(err){$('msg').textContent=err.message}
@@ -210,20 +232,13 @@ function read(id){
     const n=s.pics.indexOf(p)+1
     return `<button type="button" class="shot" data-pic="${p}" aria-label="사진 ${n} / ${s.pics.length} 크게 보기"><img ${lead?'':'loading="lazy" '}src="${photo(p)}" alt="출조 사진 ${n}"></button>`
   }
-  const pics=s.pics.filter(p=>p!==s.cover)
-  const paragraphs=s.body.split(/\n\s*\n/).filter(t=>t.trim())
-  const size=Math.ceil(pics.length/Math.max(1,paragraphs.length))
-  let html='<article class="essay"><button class="soft" id="back">← 모임 기록</button><div class="essayHead">'
+  let html='<article class="essay"><div class="essayNav"><button class="soft" id="back">← 모임 기록</button>'
+  if(mine)html+='<button id="addCatch" class="soft">'+(s.record?'기록 수정':'＋ 최대어 등록')+'</button><button class="soft" id="quickEdit">글·사진 편집</button>'
+  html+='</div><div class="essayHead">'
   html+='<small>FIELD JOURNAL　/　토종붕어 조행</small><h1>'+escapeText(s.title)+'</h1>'
   html+='<div class="byline"><span class="by">글·사진 <b>'+escapeText(s.author)+'</b></span><time datetime="'+s.day+'">'+longDay(s.day)+'</time><span>사진 '+s.pics.length+'장</span></div>'
   if(s.record)html+='<div class="catch"><span>토종붕어 실측</span><strong class="fish">'+cm(s)+'<em>cm</em></strong><div class="ruler"></div></div>'
-  if(mine)html+='<button id="addCatch" class="soft">'+(s.record?'기록 수정':'＋ 최대어 등록')+'</button>'
-  html+='</div><figure class="lead">'+shot(s.cover,true)+'</figure>'
-  for(let i=0;i<Math.max(1,paragraphs.length);i++){
-    const group=pics.slice(i*size,(i+1)*size)
-    if(paragraphs[i])html+='<p'+(i===0?' class="lede"':'')+'>'+escapeText(paragraphs[i])+'</p>'
-    if(group.length)html+='<div class="album'+(group.length===1?' solo':'')+'">'+group.map(p=>shot(p)).join('')+'</div>'
-  }
+  html+='</div>'+Editorial.render(s,shot,escapeText)
   html+='<div class="essayEnd"><span>'+escapeText(s.author)+'　·　'+longDay(s.day)+'</span>'+(mine?'<span class="tools"><button id="modify">수정</button><button class="soft" id="remove">삭제</button></span>':'')+'</div></article>'
   $('read').innerHTML=html
   $('read').querySelectorAll('.shot').forEach(b=>{
@@ -255,27 +270,44 @@ function read(id){
         try{await api('delete/'+id,{});await load()}catch(err){alert(err.message)}
       }
     }
-    $('modify').onclick=()=>{
+    $('quickEdit').onclick=$('modify').onclick=()=>{
       stopRewrite()
       original=null;$('undoRewrite').hidden=true
       $('rewriteMsg').textContent=rewriteHint
       $('date').value=s.day;$('title').value=s.title;$('body').value=s.body
-      cover=s.cover
-      $('strip').innerHTML=s.pics.map(p=>`<img alt="표지 선택" data-id="${p}" src="${photo(p)}" class="${p===cover?'selected':''}">`).join('')
-      $('strip').querySelectorAll('img').forEach(img=>img.onclick=()=>{
-        $('strip').querySelector('.selected').classList.remove('selected')
-        img.classList.add('selected');cover=img.dataset.id
-      })
+      cover=s.cover;draftScenes=s.scenes
+      draftPics=s.pics.slice()
+      renderStrip(cover)
       $('edit').showModal()
     }
   }
   view('read')
 }
+let draftPics=[]
+function renderStrip(selected){
+  const index=draftPics.indexOf(selected)
+  $('strip').innerHTML=draftPics.map((id,i)=>`<button type="button" aria-label="사진 ${i+1} 선택" aria-pressed="${id===selected}"><img src="${photo(id)}" alt=""><span>${id===cover?'표지':i+1}</span></button>`).join('')
+  const buttons=$('strip').querySelectorAll('button')
+  buttons.forEach((b,i)=>b.onclick=()=>renderStrip(draftPics[i]))
+  $('strip').scrollLeft=buttons[index].offsetLeft-100
+  $('setCover').disabled=selected===cover
+  $('setCover').textContent=selected===cover?'현재 표지':'표지로 지정'
+  $('setCover').onclick=()=>{cover=selected;renderStrip(selected)}
+  for(const [id,delta] of [['earlier',-1],['later',1]]){
+    $(id).disabled=!draftPics[index+delta]
+    $(id).onclick=()=>{
+      draftPics.splice(index,1)
+      draftPics.splice(index+delta,0,selected)
+      renderStrip(selected)
+    }
+  }
+}
 // AI로 다시 쓰기: 명시적 클릭 때만, 이 글에 저장된 사진을 순서대로 불러와 번호 붙인 contact sheet로 compose 요청.
 // 제목·본문 초안만 폼에 넣고 표지·기록·저장본은 그대로. 저장을 눌러야 반영.
 const rewriteHint='이 글의 사진을 다시 보고 제목과 본문 초안을 새로 써요. 저장을 눌러야 반영돼요.'
-let rewriteRun=0,rewriteAbort=null,original=null,saving=false
+let draftScenes=null,rewriteRun=0,rewriteAbort=null,original=null,saving=false
 function rewriteBusy(on){
+  $('arrange').disabled=on
   $('rewrite').textContent=on?'다시 쓰기 중단':'AI로 다시 쓰기'
   $('title').readOnly=$('body').readOnly=on
   $('saveEdit').disabled=on
@@ -304,48 +336,34 @@ async function rewrite(){
   const story=current,run=++rewriteRun,ctrl=new AbortController()
   rewriteAbort=ctrl
   const live=()=>run===rewriteRun&&!ctrl.signal.aborted&&current===story&&$('edit').open
-  const pics=story.pics.slice(),n=pics.length
+  const pics=draftPics.slice(),n=pics.length
   const day=/^\d{4}-\d\d-\d\d$/.test($('date').value)?$('date').value:story.day
   rewriteBusy(true)
-  const cols=Math.ceil(Math.sqrt(n)),tile=280
-  const sheet=document.createElement('canvas')
-  sheet.width=cols*tile;sheet.height=Math.ceil(n/cols)*tile
-  const ctx=sheet.getContext('2d')
-  ctx.fillStyle='white';ctx.fillRect(0,0,sheet.width,sheet.height)
   try{
-    for(let i=0;i<n;i++){
-      $('rewriteMsg').textContent='사진 불러오는 중　'+(i+1)+' / '+n
-      let img
-      try{img=await loadPhoto(photo(pics[i]),ctrl.signal)}
+    const data=await Editorial.sheet(pics,async id=>{
+      if(!live())throw new DOMException('stale','AbortError')
+      const i=pics.indexOf(id)+1
+      $('rewriteMsg').textContent='사진 불러오는 중　'+i+' / '+n
+      try{return await loadPhoto(photo(id),ctrl.signal)}
       catch(err){
         if(err.name==='AbortError')throw err
-        try{img=await loadPhoto(fresh(pics[i]),ctrl.signal)}
-        catch(again){if(again.name==='AbortError')throw again;throw Error(i+1+'번째 사진을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.')}
+        try{return await loadPhoto(fresh(id),ctrl.signal)}
+        catch(again){if(again.name==='AbortError')throw again;throw Error(i+'번째 사진을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.')}
       }
-      if(!live())throw new DOMException('stale','AbortError')
-      const x=i%cols*tile,y=Math.floor(i/cols)*tile
-      const ratio=Math.min((tile-2)/img.naturalWidth,(tile-2)/img.naturalHeight)
-      const w=img.naturalWidth*ratio,h=img.naturalHeight*ratio
-      ctx.drawImage(img,x+tile/2-w/2,y+tile/2-h/2,w,h)
-      ctx.fillStyle='#000';ctx.fillRect(x,y,46,34)
-      ctx.fillStyle='white';ctx.font='bold 26px sans-serif';ctx.fillText(i+1,x+5,y+27)
-    }
-    let data
-    for(const q of [.8,.65,.5,.35]){data=sheet.toDataURL('image/jpeg',q);if(data.length<2900000)break}
-    sheet.width=0
-    if(data.length>=2900000)throw Error('사진이 너무 커서 AI에 보낼 수 없어요.')
+    })
+    if(!live())return
     $('rewriteMsg').textContent='AI가 제목과 본문을 다시 쓰고 있어요… (중단하려면 버튼을 다시 누르세요)'
     const draft=await api('compose',{sheet:data,count:n,day},ctrl.signal)
     if(!live())throw new DOMException('stale','AbortError')
     if(!draft?.title||typeof draft.body!=='string'||!draft.body.trim())throw Error('AI 응답이 비어 있어요.')
     if(!original)original={title:$('title').value,body:$('body').value}
+    draftScenes=draft.scenes
     $('title').value=String(draft.title).slice(0,120)
     $('body').value=draft.body.slice(0,12000)
     $('undoRewrite').hidden=false
     rewriteAbort=null;rewriteBusy(false)
     $('rewriteMsg').textContent='새 초안을 넣었어요. 확인 후 저장을 눌러야 반영돼요. 표지와 기록은 그대로예요.'
   }catch(err){
-    sheet.width=0
     if(run!==rewriteRun)return
     rewriteAbort=null;rewriteBusy(false)
     if(err.name==='AbortError')return
@@ -356,6 +374,7 @@ $('rewrite').onclick=rewrite
 $('undoRewrite').onclick=()=>{
   if(!original)return
   stopRewrite()
+  draftScenes=current.scenes
   $('title').value=original.title;$('body').value=original.body
   original=null;$('undoRewrite').hidden=true
   $('rewriteMsg').textContent='원래 글로 되돌렸어요.'
@@ -367,16 +386,50 @@ $('editor').onsubmit=async e=>{
   if(rewriteAbort||saving)return
   saving=true;$('saveEdit').disabled=true
   try{
-    await api('save/'+current.id,{...current,cover,title:$('title').value,body:$('body').value,day:$('date').value})
+    await api('save/'+current.id,{...current,cover,pics:draftPics,scenes:draftScenes,title:$('title').value,body:$('body').value,day:$('date').value})
     original=null
     $('edit').close()
     await load(current.id)
   }catch(err){alert(err.message)}
   finally{saving=false;$('saveEdit').disabled=!!rewriteAbort}
 }
-if(key){
-  setCode(key,true)
+// 로그인 화면: 링크 코드가 있으면 이름+PIN만, 없으면 기존 코드 입력 화면
+function showLogin(){
+  $('nav').replaceChildren()
+  if(key){
+    setCode(key,true)
+    $('noInvite').hidden=true
+    $('appHint').hidden=false
+  }else{
+    if(!$('joinNote').hidden)setCode('',false)
+    $('noInvite').hidden=false
+    $('appHint').hidden=true
+  }
   view('login')
-  $('nick').focus()
 }
-else load().catch(err=>{view('login');$('noInvite').hidden=false;if(!err.message.includes('PIN'))$('msg').textContent=err.message})
+// 첫 진입: #join 유무와 상관없이 먼저 세션 확인. 401만 로그인 화면, 그 외 실패는 재시도 표시
+let booting=0
+async function boot(){
+  const run=++booting
+  $('bootMsg').hidden=true
+  view('boot')
+  let r,result
+  try{
+    r=await fetch('/api/list')
+    if(r.ok)result=await r.json()
+  }catch{r=null}
+  if(run!==booting)return
+  if(result){
+    key=null;clearJoin()
+    try{await load(null,result);return}catch{}
+  }
+  if(r&&r.status===401){
+    showLogin()
+    if(key)$('nick').focus()
+    return
+  }
+  $('bootMsg').hidden=false
+}
+$('bootRetry').onclick=boot
+window.addEventListener('hashchange',()=>{const k=linkCode();if(k){key=k;boot()}})
+boot()

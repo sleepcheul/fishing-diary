@@ -49,6 +49,12 @@ await update(record)
 await api('save/'+id,{...story,title:'다시 편집'})
 const s=(await api('list')).stories[0]
 assert.deepEqual(s.record,record)
+const scenes=[{text:'첫 장면',photos:[]}]
+await api('save/'+id,{...story,body:'첫 장면',scenes})
+assert.deepEqual((await api('list')).stories[0].scenes,scenes)
+await api('save/'+id,{...story,scenes,body:'새 도입\n\n다음 장면'})
+assert.equal((await api('list')).stories[0].scenes,undefined)
+assert.deepEqual((await api('list')).stories[0].record,record)
 await login('다른 회원')
 await update(null,403)
 await login('모임장',env.ADMIN)

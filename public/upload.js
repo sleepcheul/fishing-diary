@@ -1,11 +1,8 @@
-// Claude Code의 날짜별 문장 선택 방식을 편집한 기본 조행기
-function compose(day,count){
-  const [year,m,d]=day.split('-').map(Number)
-  const seed=[...day].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)
-  const pick=(arr,k)=>arr[(seed+k*13)%arr.length]
-  const title=pick(['찌랑 눈싸움한 날','물가 출근 일지','붕어 동네 순찰기'],1)
-  const start=pick(['토종붕어 안부 물으러 물가에 다녀왔다.','찌 하나 세워 두고 한참을 마주 보고 앉아 있었다.','낚싯대 챙겨 들고 붕어 동네에 마실을 다녀왔다.'],2)
-  return {title,body:year+'년 '+m+'월 '+d+'일, '+start+'\n\n증거는 사진 '+count+'장. 나머지 이야기는 붕어만 안다.',cover:0}
+// 사진 업로드 → 고해상도 보정 저장 → AI 조행기 자동 생성 (실패 시 간결한 포토로그)
+const LIMIT=1200000,LONG=2400
+function photolog(day,count){
+  const [y,m,d]=day.split('-').map(Number)
+  return {title:m+'월 '+d+'일 출조',body:y+'년 '+m+'월 '+d+'일 출조 기록.\n\n촬영 순서대로 사진 '+count+'장.',cover:0}
 }
 async function timestamp(file){
   const bytes=await file.slice(0,131072).arrayBuffer()
@@ -13,33 +10,46 @@ async function timestamp(file){
   const time=matches?.sort()[0]?.replace(/^(\d+):(\d+):(\d+) /,'$1-$2-$3T')
   return Date.parse(time)||file.lastModified||Date.now()
 }
-function canvas(w,h){
+function decode(blob){
+  const img=new Image(),src=URL.createObjectURL(blob)
+  img.src=src
+  return img.decode().then(()=>img,()=>{throw Error('읽을 수 없는 사진이 있어요. JPG 또는 PNG로 선택해 주세요.')}).finally(()=>URL.revokeObjectURL(src))
+}
+function shrink(img,w,h){
+  if(window.Editorial?.resample)return Editorial.resample(img,w,h)
   const c=document.createElement('canvas')
   c.width=w;c.height=h
+  const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
+  g.drawImage(img,0,0,w,h)
   return c
 }
-async function prepare(file,ctx,index,cols){
-  const img=new Image()
-  img.src=URL.createObjectURL(file)
-  try{await img.decode()}catch{throw Error('읽을 수 없는 사진이 있어요. JPG 또는 PNG로 선택해 주세요.')}
-  finally{URL.revokeObjectURL(img.src)}
-  const scale=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight))
-  const c=canvas(Math.max(1,Math.round(img.naturalWidth*scale)),Math.max(1,Math.round(img.naturalHeight*scale)))
-  const g=c.getContext('2d')
-  g.fillStyle='white';g.fillRect(0,0,c.width,c.height)
-  g.filter='contrast(104%) saturate(109%)'
-  g.drawImage(img,0,0,c.width,c.height)
-  const x=index%cols*280,y=Math.floor(index/cols)*280
-  const ratio=Math.min(278/c.width,278/c.height)
-  const w=c.width*ratio,h=c.height*ratio
-  ctx.drawImage(c,x+140-w/2,y+140-h/2,w,h)
-  ctx.fillStyle='#000';ctx.fillRect(x,y,46,34)
-  ctx.fillStyle='white';ctx.font='bold 26px sans-serif';ctx.fillText(index+1,x+5,y+27)
-  for(const quality of [.84,.68,.5,.34]){
-    const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',quality))
-    if(blob&&blob.size<1200000){c.width=0;return blob}
-  }
+// 긴 변 2400px, 품질 .92부터 단계 조정, 그래도 크면 해상도를 조금씩 낮춤. 색 보정 없음
+async function prepare(file){
+  const img=await decode(file)
+  const W=img.naturalWidth,H=img.naturalHeight
+  let scale=Math.min(1,LONG/Math.max(W,H))
+  do{
+    const w=Math.max(1,Math.round(W*scale)),h=Math.max(1,Math.round(H*scale))
+    const c=document.createElement('canvas')
+    c.width=w;c.height=h
+    const g=c.getContext('2d')
+    g.fillStyle='#fff';g.fillRect(0,0,w,h)
+    const part=scale===1?img:shrink(img,w,h)
+    g.drawImage(part,0,0,w,h)
+    if(part!==img)part.width=0
+    for(const q of [.92,.89,.86,.83,.8]){
+      const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',q))
+      if(blob&&blob.size<=LIMIT){c.width=0;return blob}
+    }
+    c.width=0
+    scale*=.86
+  }while(Math.max(W,H)*scale>=480)
   throw Error('압축할 수 없는 사진이 있어요.')
+}
+function cleanScenes(scenes,n){
+  if(!Array.isArray(scenes))return null
+  const out=scenes.filter(x=>x&&typeof x.text==='string'&&x.text.trim()).map(x=>({text:x.text.trim(),photos:(Array.isArray(x.photos)?x.photos:[]).filter(p=>Number.isInteger(p)&&p>=0&&p<n)}))
+  return out.length?out:null
 }
 $('wait').oncancel=e=>e.preventDefault()
 $('add').onclick=()=>$('files').click()
@@ -57,36 +67,40 @@ $('files').onchange=async()=>{
     files.sort((a,b)=>a.time-b.time)
     const date=new Date(files[0].time)
     const day=new Date(+date-date.getTimezoneOffset()*60000).toISOString().slice(0,10)
-    const cols=Math.ceil(Math.sqrt(n)),sheet=canvas(cols*280,Math.ceil(n/cols)*280)
-    const ctx=sheet.getContext('2d'),pics=[],pending=new Set()
+    const pics=[],blobs=new Map(),pending=new Set()
     let done=0,problem
     for(const {file} of files){
       if(problem)throw problem
-      const blob=await prepare(file,ctx,pics.length,cols)
+      const blob=await prepare(file)
       const key=crypto.randomUUID()
-      pics.push(key)
+      pics.push(key);blobs.set(key,blob)
       const send=()=>api('photo/'+key,blob)
       const task=send().catch(send).then(()=>{
-        $('step').textContent='사진 보정 및 저장 중　'+(++done)+' / '+n
-        $('progress').value=80*done/n
+        $('step').textContent='사진 저장 중　'+(++done)+' / '+n
+        $('progress').value=75*done/n
       }).catch(err=>problem=err).finally(()=>pending.delete(task))
       pending.add(task)
       if(pending.size>=3)await Promise.race(pending)
     }
     await Promise.all(pending)
     if(problem)throw problem
-    $('step').textContent='AI가 표지를 고르고 글을 쓰고 있어요'
-    $('progress').value=86
+    $('step').textContent='AI가 사진을 살펴보고 글을 쓰고 있어요'
+    $('progress').value=82
     let draft,auto=true
-    try{draft=await api('compose',{sheet:sheet.toDataURL('image/jpeg',.8),count:n,day})}
-    catch{draft=compose(day,n);auto=false}
-    sheet.width=0
+    try{
+      const sheet=await Editorial.sheet(pics,id=>decode(blobs.get(id)))
+      draft=await api('compose',{sheet,count:n,day})
+      if(!draft?.title||typeof draft.body!=='string'||!draft.body.trim())throw Error('empty')
+    }catch{draft=photolog(day,n);auto=false}
+    blobs.clear()
+    const scenes=auto?cleanScenes(draft.scenes,n):null
+    const cover=Number.isInteger(draft.cover)&&pics[draft.cover]?pics[draft.cover]:pics[0]
     const id=crypto.randomUUID()
     $('step').textContent='조행기를 펼치는 중'
     $('progress').value=98
-    await api('save/'+id,{day,pics,title:draft.title,body:draft.body,cover:pics[draft.cover]||pics[0],auto})
+    await api('save/'+id,{day,pics,title:String(draft.title).slice(0,120),body:draft.body.slice(0,12000),cover,auto,...(scenes?{scenes}:{})})
     await load(id)
-    if(!auto)alert('AI가 응답하지 않아 날짜와 사진으로 기본 조행기를 저장했어요.')
+    if(!auto)alert('AI가 응답하지 않아 사진 기록으로 저장했어요. 수정에서 AI로 다시 쓸 수 있어요.')
   }catch(e){alert(e.message)}
   finally{$('wait').close()}
 }

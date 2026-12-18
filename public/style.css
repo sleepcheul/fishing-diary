@@ -79,6 +79,11 @@ input:focus-visible,textarea:focus-visible{outline-offset:0}
 .joinNote{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#1c3230;border:1px solid #5b6f52;border-radius:8px;padding:8px 10px;margin:6px 0;color:#e6efd9!important}
 .joinNote[hidden]{display:none!important}
 .joinNote button{padding:6px 10px;min-height:36px}
+#codeBox[hidden],#boot[hidden],#bootMsg[hidden],#appHint[hidden]{display:none!important}
+#enter .joinNote{margin:6px 0 16px}
+#boot{min-height:50vh;display:grid;place-items:center;text-align:center}
+#bootMsg{color:var(--muted);font-size:15px}
+#bootMsg button{margin-top:4px;min-height:48px}
 #enter>button{min-height:52px;margin-top:4px}
 #invite input{margin:4px 0 6px;font-size:15px}
 .inviteActions{display:flex;flex-wrap:wrap;gap:8px}

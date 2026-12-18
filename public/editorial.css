@@ -1,0 +1,64 @@
+/* 조행기 본문: 정통 아웃도어 매거진 레이아웃 (style.css 뒤에 로드) */
+.essayHead{max-width:760px;padding:8px 0 0}
+.essayHead small{display:none}
+#read .essayHead h1{margin:34px 0 14px;font-size:clamp(28px,4.4vw,46px);font-weight:600;line-height:1.28;letter-spacing:-.035em;color:#f4efe4}
+.byline{border:0;border-top:1px solid #2c3634;padding:12px 0 0;margin:0 auto 26px;max-width:520px;font-size:13px;letter-spacing:.02em;color:#97a3a0}
+.byline b{font-weight:600}
+.byline>*+*::before{content:"\00B7";margin-right:14px;color:#56625f}
+#read p.lede::first-letter{float:none;font-size:inherit;line-height:inherit;margin:0;color:inherit}
+
+#read .ed{margin:0 auto}
+#read .ed .shot{display:flex;justify-content:center;align-items:center;width:100%;margin:0;padding:0;background:transparent;border-radius:0;overflow:hidden;cursor:zoom-in}
+#read .ed img{display:block;width:auto;max-width:100%;height:auto;max-height:88vh;margin:0 auto;border-radius:0;object-fit:contain}
+#read .ed .lead{margin-top:0;margin-bottom:0}
+#read .ed .lead img{max-height:min(88vh,960px)}
+.ed-main,.ed-aside{margin:0}
+
+#read .ed .ed-p{font:18px/1.95 "Noto Serif KR","Nanum Myeongjo","Batang",serif;letter-spacing:-.012em;color:#e7e2d6;max-width:640px;margin:2.1em auto;white-space:pre-line}
+#read .ed .ed-p:first-of-type{margin-top:2.4em}
+
+.ed-set{display:flex;flex-direction:column;gap:14px;margin:2.4em auto}
+.ed-main{width:100%}
+.ed-aside{width:72%;margin-left:auto!important}
+.ed-pair{display:flex;gap:14px;align-items:flex-start}
+#read .ed .ed-pair .shot{flex:var(--ar,1) 1 0;min-width:0}
+#read .ed .ed-pair img{width:100%;max-height:none}
+.ed-pair.ed-stack{flex-direction:column;align-items:stretch}
+#read .ed .ed-pair.ed-stack .shot{flex:none}
+#read .ed .ed-pair.ed-stack .shot+.shot{width:72%;margin-left:auto}
+#read .ed .ed-pair.ed-stack img{width:auto;max-height:88vh}
+#read .ed .shot:hover{filter:brightness(1.05)}
+#read .ed .shot.failed,#read .ed .shot[aria-busy=true]{min-height:200px}
+
+@media(max-width:700px){
+  #read .essayHead h1{margin-top:24px;font-size:clamp(25px,7.4vw,32px)}
+  .byline{margin-bottom:18px;font-size:12.5px}
+  .byline>*+*::before{margin-right:10px}
+  #read .ed .ed-p{font-size:17px;line-height:1.9;margin:1.7em 2px}
+  #read .ed .lead,.ed-set{margin-left:-4.3478%;margin-right:-4.3478%}
+  .ed-set{gap:6px;margin-block:1.8em}
+  .ed-set,.ed-pair,.ed-pair.ed-stack{display:block}
+  .ed-main,.ed-aside,#read .ed .ed-pair .shot,#read .ed .ed-pair.ed-stack .shot+.shot{width:100%;margin:0 0 6px!important}
+  #read .ed .ed-set img,#read .ed .ed-pair img,#read .ed .ed-pair.ed-stack img{width:100%;max-height:none}
+}
+.essayNav{display:flex;align-items:center;gap:6px}
+#read .essayNav button{margin:0!important}
+#read .essayNav #back{margin-right:auto!important}
+#read .ed .lead{background:none}
+#read .ed .lead img{width:100%;max-height:86svh}
+#edit{width:min(640px,96%);max-height:94dvh}
+#arrange{border:0;margin:14px 0;padding:0;min-width:0}
+#arrange legend{padding:0;font-weight:bold}
+#strip{position:relative;margin:4px 0 10px;gap:6px;padding-bottom:5px}
+#strip button{flex:none;position:relative;background:none;padding:0;border:2px solid transparent;overflow:hidden}
+#strip button[aria-pressed=true]{border-color:var(--gold)}
+#strip img{display:block;border-radius:4px}
+#strip span{position:absolute;bottom:0;left:0;color:#fff;background:#07110ddd;padding:2px 6px;font-size:12px}
+#arrange p{margin:10px 0 16px}
+#edit textarea{font-size:16px;line-height:1.7}
+@media(max-width:510px){
+  #read .essayNav button,#arrange button.soft{font-size:12px;padding:10px 8px}
+  #edit{padding:16px}
+  #read .essayHead h1{margin-top:14px}
+  .byline{margin-bottom:8px}
+}
