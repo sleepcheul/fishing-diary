@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1719"><meta name="robots" content="noindex"><title>수어지교 대물팀 · 조행기</title><link rel="stylesheet" href="/style.css?v=3"><script defer src="/app.js?v=3"></script><script defer src="/upload.js?v=3"></script></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1719"><meta name="robots" content="noindex"><title>수어지교 대물팀 · 조행기</title><link rel="stylesheet" href="/style.css?v=4"><script defer src="/records.js?v=4"></script><script defer src="/app.js?v=4"></script><script defer src="/upload.js?v=3"></script><link rel="stylesheet" href="/records.css?v=4"></head>
 <body>
 <header><a href="/" class="logo"><svg width="53" height="38" viewBox="0 0 66 42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10Q31 40 61 15Q43 -6 3 29l6-10Z M27 12Q35 2 46 4l-2 3M33 25l4 5 7-6M14 35q9-4 17 0t17 0 13-1M46 10q-6 6 1 13"/><circle cx="52" cy="14" r="1.6" fill="currentColor"/></svg>수어지교 대물팀</a><nav id="nav"></nav></header>
 <main>
@@ -13,16 +13,43 @@
 <p>처음이라면 사용할 이름과 PIN을 정해 주세요.<br>다음에도 같은 정보로 입장할 수 있어요.</p>
 <button>입장하기　→</button><p id="msg" role="alert"></p></form></section>
 <section id="home" hidden>
+<div class="shortcuts"><a href="#journal">출조 기록</a><a href="#hall">명예의 전당</a><a href="#contest">붕신대회</a></div>
 <div class="hero"><small>魚 水 之 交　 /　 FIELD JOURNAL</small><h1>우리들의 조행기</h1><p>사진을 최대 30장 고르면 AI가 조행기를 만들어 모임에 공유합니다.</p>
 <button id="add">＋　사진으로 조행기 만들기</button><input hidden type="file" multiple accept="image/*" id="files"></div>
-<div id="stats"></div><div class="bar"><h2>출조 기록 <i id="total"></i></h2><select aria-label="작성자 필터" id="filter"></select></div><div id="grid"></div>
+<div id="stats"></div>
+<section id="contest">
+<small>ANNUAL TOURNAMENT</small><h2>수어지교 붕신대회</h2>
+<div id="events"></div>
+<button id="nextEvent" class="soft" hidden>＋ 다음 대회 등록</button>
+</section>
+<section id="hall">
+<div class="bar"><div><small>토종붕어　 /　 최대어 기록</small><h2>명예의 전당</h2></div><select id="season" aria-label="기록 연도"></select></div>
+<div id="leaders"></div>
+<div class="hallBottom"><span id="personal"></span><button id="register">＋ 기록 등록</button></div>
+</section>
+<div id="journal" class="bar"><h2>출조 기록 <i id="total"></i></h2><select aria-label="작성자 필터" id="filter"></select></div><div id="grid"></div>
 </section>
 <section id="read" hidden></section>
 </main>
+<dialog id="tournamentDialog"><form id="tournamentForm">
+<small>수어지교 붕신대회</small><h2 id="editionTitle"></h2>
+<label>진행 상태<select id="eventStatus"><option value="planned">개최 예정</option><option value="done">개최 완료</option></select></label>
+<label>개최 연도<input type="number" id="eventYear" min="1900" max="2999" inputmode="numeric"></label>
+<label>장소<input id="eventPlace" maxlength="60"></label>
+<div id="results"><label>우승자<input id="winner" maxlength="40" placeholder="이름 또는 별명"></label>
+<label>우승 기록 (cm)<input type="number" id="winningCm" min="0.1" max="100" step="0.1" inputmode="decimal"></label></div>
+<button type="button" class="soft" id="eventCancel">취소</button> <button>대회 저장</button>
+</form></dialog>
+<dialog id="catchDialog"><form id="catchForm">
+<small>수어지교 대물팀　 /　 토종붕어</small><h2>최대어 기록</h2>
+<label>조행기<select id="trip" required></select></label>
+<label>실측 길이 (cm)<input id="lengthCm" required type="number" inputmode="decimal" step="0.1" min="0.1" max="100" placeholder="예) 41.5"></label>
+<p>해당 출조에서 잡은 가장 큰 토종붕어 한 마리의 길이를 입력하세요. 소수점 첫째 자리까지 기록할 수 있어요.</p>
+<strong>기록 사진 선택</strong><div id="proof"></div>
+<button type="button" class="soft" id="cancelCatch">취소</button> <button id="saveCatch">기록 저장</button>
+<button type="button" id="eraseCatch">기록 삭제</button>
+</form></dialog>
 <dialog id="wait"><div class="spin"></div><h3 id="step"></h3><progress id="progress" max="100"></progress><p>완성될 때까지 화면을 열어 두세요.</p></dialog>
 <dialog id="edit"><form id="editor"><h2>조행기 다듬기</h2><label>날짜<input id="date" type="date" required></label><label>제목<input id="title" required maxlength="120"></label><label>본문<textarea rows="8" id="body" maxlength="12000"></textarea></label>표지 사진<div id="strip"></div><button type="button" class="soft" id="cancel">취소</button> <button>저장</button></form></dialog>
 <dialog id="invite"><h2>친구 초대하기</h2><p>이 링크로 입장하면 모임의 모든 글과 사진을 볼 수 있어요. 친구에게만 보내 주세요.</p><input id="link" readonly><button id="copy">초대 링크 복사</button> <button class="soft" id="close">닫기</button></dialog>
 <footer>수어지교 대물팀　 ·　 회원 전용 조행기</footer></body></html>
-
-
-

@@ -30,6 +30,7 @@ async function load(id){
   const filter=$('filter')
   filter.replaceChildren(new Option('전체 멤버',''),...[...new Set(stories.map(s=>s.author))].map(a=>new Option(a,a)))
   stats()
+  refreshHall(result.tournaments)
   cards()
   if(id&&stories.some(s=>s.id===id))read(id)
   else view('home')
@@ -71,13 +72,17 @@ function read(id){
   const pics=s.pics.filter(p=>p!==s.cover)
   const paragraphs=s.body.split(/\n\s*\n/).filter(Boolean)
   const size=Math.ceil(pics.length/Math.max(1,paragraphs.length))
-  let html='<button class="soft" id="back">← 모임 기록</button><h1>'+escapeText(s.title)+'</h1><div class="meta">'+meta(s)+'</div>'+picture(s.cover)
+  let html='<button class="soft" id="back">← 모임 기록</button><h1>'+escapeText(s.title)+'</h1><div class="meta">'+meta(s)+'</div>'
+  if(s.record)html+='<strong class="fish">토종붕어　'+cm(s)+' cm</strong> '
+  if(mine)html+='<button id="addCatch">'+(s.record?'기록 수정':'＋ 최대어 등록')+'</button>'
+  html+=picture(s.cover)
   for(let i=0;i<Math.max(1,paragraphs.length);i++){
     html+='<p>'+escapeText(paragraphs[i]||'')+'</p><div class="album">'+pics.slice(i*size,(i+1)*size).map(picture).join('')+'</div>'
   }
   $('read').innerHTML=html+(mine?'<button id="modify">수정</button><button class="soft" id="remove">삭제</button>':'')
   $('back').onclick=()=>load().catch(err=>alert(err.message))
   if(mine){
+    $('addCatch').onclick=()=>openCatch(s)
     $('remove').onclick=async()=>{
       if(confirm('이 조행기와 사진을 모두 삭제할까요?')){
         try{await api('delete/'+id,{});await load()}catch(err){alert(err.message)}

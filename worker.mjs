@@ -30,9 +30,23 @@ async function route(req,env){
   }
   const me=await q('SELECT name,admin FROM sessions WHERE token=? AND expires>unixepoch()',token).first()
   if(!me)return json({},401)
+  if(action==='tournament'&&post){
+    if(!me.admin)return json({},403)
+    const {edition,year,place,winner,mm,finished}=await req.json()
+    if(!Number.isInteger(edition)||edition<1||edition>999||
+      (year!==null&&(!Number.isInteger(year)||year<1900||year>2999))||
+      typeof place!=='string'||place.length>60||typeof winner!=='string'||winner.length>40||
+      typeof finished!=='boolean'||(!finished&&(winner||mm!==null))||
+      (mm!==null&&(!Number.isInteger(mm)||mm<1||mm>1000)))return json({},400)
+    await q('INSERT INTO tournaments VALUES(?,?) ON CONFLICT(edition) DO UPDATE SET data=excluded.data',
+      edition,JSON.stringify({year,place,winner,mm,finished})).run()
+    return json({})
+  }
   if(action==='list'){
+    const events=await q('SELECT edition,data FROM tournaments ORDER BY edition DESC').all()
+    const tournaments=events.results.map(e=>({...JSON.parse(e.data),edition:e.edition}))
     const {results}=await q('SELECT * FROM stories ORDER BY day DESC,rowid DESC').all()
-    return json({me,invite:me.admin?env.KEY:null,stories:results.map(r=>({...JSON.parse(r.data),id:r.id,day:r.day,author:r.author}))})
+    return json({me,tournaments,invite:me.admin?env.KEY:null,stories:results.map(r=>({...JSON.parse(r.data),id:r.id,day:r.day,author:r.author}))})
   }
   if(action==='photo'&&valid(id)){
     if(!post){
@@ -59,6 +73,20 @@ async function route(req,env){
   }
   const old=valid(id)?await q('SELECT author,data FROM stories WHERE id=?',id).first():null
   if(old&&!me.admin&&me.name!==old.author)return json({},403)
+  if(action==='record'&&valid(id)){
+    if(!old)return json({},404)
+    const {record}=await req.json()
+    const data=JSON.parse(old.data)
+    if(record===null)delete data.record
+    else{
+      if(!Number.isInteger(record?.mm)||record.mm<1||record.mm>1000||
+        !data.pics.includes(record.photo))return json({},400)
+      data.record={mm:record.mm,photo:record.photo}
+    }
+    const result=await q('UPDATE stories SET data=? WHERE id=? AND data=?',
+      JSON.stringify(data),id,old.data).run()
+    return json({},result.meta.changes?200:409)
+  }
   if(action==='delete'&&valid(id)){
     await q('DELETE FROM stories WHERE id=?',id).run()
     return json({})
@@ -68,8 +96,11 @@ async function route(req,env){
     if(!/^\d{4}-\d\d-\d\d$/.test(day)||!Array.isArray(pics)||!pics.length||pics.length>30||!pics.every(valid)||!pics.includes(cover)||typeof title!=='string'||typeof body!=='string'||body.length>12000||title.length>120)return json({},400)
     const found=await q('SELECT count(*) n FROM photos WHERE ((story IS NULL AND owner=?) OR story=?) AND id IN ('+pics.map(()=>'?').join(',')+')',me.name,id,...pics).first('n')
     if(found!==pics.length)return json({},409)
+    if(old&&JSON.stringify(JSON.parse(old.data).pics)!==JSON.stringify(pics))return json({},409)
     await env.DB.batch([
-      q('INSERT INTO stories VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET day=excluded.day,data=excluded.data',id,day,old?.author||me.name,JSON.stringify({title,body,pics,cover,auto:!!auto})),
+      q(`INSERT INTO stories VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET day=excluded.day,
+         data=json_patch(stories.data,excluded.data) WHERE stories.author=excluded.author`,
+         id,day,old?.author||me.name,JSON.stringify({title,body,pics,cover,auto:!!auto})),
       q('UPDATE photos SET story=? WHERE id IN ('+pics.map(()=>'?').join(',')+')',id,...pics),
       q('DELETE FROM photos WHERE story IS NULL AND created<unixepoch()-86400')
     ])
